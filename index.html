@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitácora Académica - Estadística para la Toma de Decisiones</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Segoe+UI:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0a0a0c;
+            --card-bg: #141419;
+            --primary-color: #8b0000; /* Rojo Oscuro */
+            --primary-glow: #ff1e1e;
+            --accent-glow: #eab308; /* Amarillo Neón Brillante */
+            --text-light: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-neon: #eab308;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(180deg, #1f0000 0%, var(--bg-main) 100%);
+            border-bottom: 2px solid var(--border-neon);
+            box-shadow: 0 0 15px rgba(234, 179, 8, 0.3);
+            padding: 3rem 1rem;
+            text-align: center;
+            position: relative;
+        }
+
+        header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow: 0 0 10px var(--primary-glow), 0 0 20px var(--primary-glow);
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        header .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            font-weight: 400;
+            opacity: 0.9;
+            margin-bottom: 1.5rem;
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--border-neon);
+            text-shadow: 0 0 5px rgba(234, 179, 8, 0.5);
+        }
+
+        .meta-item {
+            background: rgba(20, 20, 25, 0.8);
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--primary-color);
+            border-radius: 4px;
+        }
+
+        .meta-item span {
+            color: #ffffff;
+        }
+
+        nav {
+            background-color: rgba(20, 20, 25, 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid rgba(234, 179, 8, 0.4);
+            padding: 0.75rem;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            backdrop-filter: blur(5px);
+        }
+
+        nav a {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            border: 1px solid transparent;
+            border-radius: 0.25rem;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--border-neon);
+            border-color: var(--border-neon);
+            background: rgba(234, 179, 8, 0.05);
+            box-shadow: 0 0 8px rgba(234, 179, 8, 0.3);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+
+        .session-card {
+            background-color: var(--card-bg);
+            border-radius: 0.5rem;
+            border: 1px solid #2a2a35;
+            border-left: 5px solid var(--primary-color);
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            scroll-margin-top: 5rem;
+        }
+
+        /* Líneas amarillas de luz brillante cruzando las tarjetas decorativamente */
+        .session-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 10%;
+            width: 1px;
+            height: 100%;
+            background: linear-gradient(180deg, transparent, var(--border-neon), transparent);
+            opacity: 0.2;
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(139, 0, 0, 0.4);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .session-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            color: #ffffff;
+            font-weight: 700;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.1);
+        }
+
+        .session-card.parcial {
+            border-left-color: var(--border-neon);
+            box-shadow: 0 0 15px rgba(234, 179, 8, 0.1);
+        }
+
+        .session-card.parcial .session-title {
+            color: var(--border-neon);
+            text-shadow: 0 0 8px rgba(234, 179, 8, 0.4);
+        }
+
+        .competencia {
+            background-color: rgba(139, 0, 0, 0.15);
+            border-left: 3px solid var(--border-neon);
+            padding: 0.75rem 1rem;
+            font-style: italic;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            color: #ff9999;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .rubrica-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .rubrica-section strong {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--border-neon);
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 0.4rem;
+            letter-spacing: 1px;
+        }
+
+        .rubrica-section p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            text-align: justify;
+        }
+
+        .svg-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 2rem auto;
+            background-color: #0d0d11;
+            padding: 1.5rem;
+            border-radius: 0.375rem;
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+            max-width: 500px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.9rem;
+            background-color: #0d0d11;
+        }
+
+        table th, table td {
+            border: 1px solid #2a2a35;
+            padding: 0.6rem 0.8rem;
+            text-align: center;
+            color: var(--text-light);
+        }
+
+        table th {
+            background-color: rgba(139, 0, 0, 0.3);
+            font-family: 'Orbitron', sans-serif;
+            color: var(--border-neon);
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 1rem;
+            background-color: #050507;
+            border-top: 1px solid rgba(139, 0, 0, 0.4);
+            color: var(--text-muted);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            margin-top: 5rem;
+        }
+
+        /* Código inline estilizado */
+        code {
+            background: #222;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            color: #ff6b6b;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Bitácora Académica Digital</h1>
+        <div class="subtitle">Estadística para la Toma de Decisiones • Universidad Da Vinci de Guatemala</div>
+        
+        <div class="meta-info">
+            <div class="meta-item">Estudiante: <span>Sebastián Contreras</span></div>
+            <div class="meta-item">Asesor: <span>Lic. Gerson Tobar</span></div>
+        </div>
+    </header>
+
+    <nav>
+        <a href="#sesion1">Sesiones 1-4</a>
+        <a href="#sesion5">Sesión 5 (Parcial)</a>
+        <a href="#sesion6">Sesión 6</a>
+        <a href="#sesion7">Sesión 7</a>
+        <a href="#sesion8">Sesión 8</a>
+        <a href="#proyecto">Proyecto Grupal</a>
+    </nav>
+
+    <div class="container">
+
+        <div class="session-card" id="sesion1">
+            <div class="session-header">
+                <div class="session-title">📅 Sesiones 1 a 4: Fundamentos y Probabilidad</div>
+            </div>
+            <div class="competencia"><strong>Competencia:</strong> Clasifica variables cualitativas y cuantitativas e interpreta tablas de contingencia mediante reglas de probabilidad para reducir la incertidumbre en entornos de negocio.</div>
+            
+            <div class="rubrica-section">
+                <strong>a. ¿Qué es?</strong>
+                <p>Es la base del análisis de datos. Consiste en identificar la naturaleza de la información (variables cuantitativas o cualitativas) y la aplicación de las reglas fundamentales de probabilidad (adición, multiplicación y probabilidad condicional) mediante tablas de contingencia cruzadas.</p>
+            </div>
+            
+            <div class="svg-container">
+                <svg width="400" height="180" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="10" y="10" width="170" height="60" rx="5" fill="#141419" stroke="#8b0000" stroke-width="2"/>
+                    <text x="95" y="45" font-family='Orbitron' font-size="12" font-weight="600" fill="#fff" text-anchor="middle">Cuantitativas</text>
+                    <rect x="220" y="10" width="170" height="60" rx="5" fill="#141419" stroke="#eab308" stroke-width="2"/>
+                    <text x="305" y="45" font-family='Orbitron' font-size="12" font-weight="600" fill="#fff" text-anchor="middle">Cualitativas</text>
+                    <line x1="200" y1="80" x2="200" y2="110" stroke="#eab308" stroke-width="2" stroke-dasharray="4"/>
+                    <rect x="80" y="110" width="240" height="60" rx="5" fill="#0d0d11" stroke="#8b0000" stroke-width="2"/>
+                    <text x="200" y="135" font-family='Segoe UI' font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">Tablas de Contingencia</text>
+                    <text x="200" y="155" font-family='Segoe UI' font-size="11" fill="#9ca3af" text-anchor="middle">P(A|B) = Casos Favorables / Totales</text>
+                </svg>
+            </div>
+            
+            <div class="rubrica-section">
+                <strong>b. ¿Cómo se desarrolla, calcula o hace?</strong>
+                <p>Se recopilan los datos brutos y se clasifican. En una tabla de contingencia, las frecuencias observadas se cruzan entre categorías (por ejemplo, filas para 'Género' y columnas para 'Nivel de Satisfacción'). Las probabilidades se calculan dividiendo los casos favorables sobre los casos totales (Regla de Laplace) y la condicional se determina limitando el espacio muestral al subgrupo de interés.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>c. ¿Por qué es importante?</strong>
+                <p>Porque una mala clasificación de variables invalida cualquier estudio estadístico posterior. Las tablas de contingencia permiten descubrir relaciones ocultas entre variables cualitativas que no se ven a simple vista.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>d. ¿Para qué sirve?</strong>
+                <p>Sirve para segmentar mercados, analizar perfiles de clientes y calcular riesgos de eventos compuestos en la gestión de proyectos operativos.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>e. ¿Cuándo puede aplicarse?</strong>
+                <p>Durante la fase de diagnóstico inicial de una investigación de mercado o al evaluar encuestas de clima organizacional y satisfacción del consumidor.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>f. ¿En dónde lo puedo aplicar?</strong>
+                <p>En el departamento de atención al cliente de una distribuidora minorista, cruzando el tipo de reclamo con la región geográfica del país para focalizar estrategias de soporte técnico.</p>
+            </div>
+        </div>
+
+        <div class="session-card parcial" id="sesion5">
+            <div class="session-header">
+                <div class="session-title">⚡ Sesión 5: Primer Examen Parcial</div>
+            </div>
+            <div class="competencia"><strong>Competencia:</strong> Evalúa y valida la comprensión cognitiva y práctica de los fundamentos estadísticos, clasificación métrica y modelos de probabilidad condicional aplicados a problemáticas administrativas reales bajo condiciones de tiempo límite.</div>
+            
+            <div class="rubrica-section">
+                <strong>a. ¿Qué es?</strong>
+                <p>Es una fase formal de evaluación sumativa obligatoria correspondiente a la primera mitad del semestre académico. Consiste en un instrumento técnico estructurado para medir el nivel de apropiación teórica y la habilidad de resolución analítica de problemas acumulados desde la sesión 1 hasta la sesión 4.</p>
+            </div>
+            
+            <div class="svg-container">
+                <svg width="400" height="150" viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="140" y="10" width="120" height="130" rx="8" fill="#141419" stroke="#eab308" stroke-width="3"/>
+                    <line x1="160" y1="40" x2="240" y2="40" stroke="#8b0000" stroke-width="3"/>
+                    <line x1="160" y1="65" x2="220" y2="65" stroke="#9ca3af" stroke-width="2"/>
+                    <line x1="160" y1="90" x2="230" y2="90" stroke="#9ca3af" stroke-width="2"/>
+                    <circle cx="230" cy="115" r="12" fill="#eab308"/>
+                    <text x="230" y="119" font-family='Orbitron' font-size="11" font-weight="bold" fill="#000" text-anchor="middle">EX</text>
+                    <path d="M60 40 L90 70 L60 100" fill="none" stroke="#8b0000" stroke-width="3"/>
+                    <path d="M340 40 L310 70 L340 100" fill="none" stroke="#8b0000" stroke-width="3"/>
+                </svg>
+            </div>
+            
+            <div class="rubrica-section">
+                <strong>b. ¿Cómo se desarrolla, calcula o hace?</strong>
+                <p>A partir del caso real del examen de empacado artesanal, se nos planteó analizar el <strong>"Tiempo en segundos"</strong> registrado por los colaboradores para realizar el proceso. Se tabularon los datos cruzados segmentando a la población según su <strong>Género (1 = Hombre, 2 = Mujer)</strong> y su nivel de antigüedad en la empresa registrado por <strong>RR. HH. (1 = Antiguo, 2 = 2-5 años, 3 = Reciente)</strong>. Con esta estructura matricial calculamos estadísticas descriptivas fundamentales (Media de 260.78s para hombres y 261.32s para mujeres) y aplicamos teoremas de probabilidad conjunta para medir el desempeño por área.</p>
+            </div>
+
+            <div style="margin: 1rem 0;">
+                <p style="font-size: 0.9rem; font-weight: 600; color: var(--border-neon); margin-bottom: 0.25rem;">Extracto de Datos Reales Analizados en el Examen:</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Muestra Colaborador</th>
+                            <th>Tiempo (segundos)</th>
+                            <th>Género (Código)</th>
+                            <th>RR. HH. (Antigüedad)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Empleado 71</td><td>222</td><td>1 (Hombre)</td><td>1 (Antiguo)</td></tr>
+                        <tr><td>Empleado 45</td><td>226</td><td>1 (Hombre)</td><td>1 (Antiguo)</td></tr>
+                        <tr><td>Empleado 49</td><td>231</td><td>1 (Hombre)</td><td>2 (2-5 años)</td></tr>
+                        <tr><td>Empleado 73</td><td>225</td><td>2 (Mujer)</td><td>3 (Reciente)</td></tr>
+                        <tr><td>Empleado 75</td><td>227</td><td>2 (Mujer)</td><td>3 (Reciente)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="rubrica-section">
+                <strong>c. ¿Por qué es importante?</strong>
+                <p>Porque actúa como un filtro de calidad y control de aprendizaje. Permite tanto al estudiante como al docente retroalimentar el proceso educativo, identificando vacíos conceptuales o debilidades procedimentales antes de pasar a modelos predictivos avanzados.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>d. ¿Para qué sirve?</strong>
+                <p>Sirve para validar de manera oficial la zona académica acumulada del estudiante y asegurar que se poseen las competencias cuantitativas requeridas para comprender las distribuciones continuas y regresiones de la segunda mitad del ciclo.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>e. ¿Cuándo puede aplicarse?</strong>
+                <p>En la programación oficial establecida por la facultad de administración, usualmente al cumplirse la quinta semana del calendario académico del semestre.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>f. ¿En dónde lo puedo aplicar?</strong>
+                <p>En el control de avance del propio perfil académico como estudiante universitario, utilizándolo como un indicador de rendimiento estratégico personal para calibrar los hábitos de estudio y la preparación de proyectos integradores futuros.</p>
+            </div>
+        </div>
+
+        <div class="session-card" id="sesion6">
+            <div class="session-header">
+                <div class="session-title">📅 Sesión 6: Distribución de Probabilidad Normal</div>
+            </div>
+            <div class="competencia"><strong>Competencia:</strong> Aplica la estandarización de datos continuos mediante la distribución normal para calcular la probabilidad de intervalos métricos en la optimización de procesos.</div>
+            
+            <div class="rubrica-section">
+                <strong>a. ¿Qué es?</strong>
+                <p>Es la distribución continua más importante en estadística. Tiene forma de campana simétrica (campana de Gauss) donde la media, mediana y moda coinciden en el centro. Describe fenómenos donde los valores se agrupan naturalmente alrededor de un promedio.</p>
+            </div>
+            
+            <div class="svg-container">
+                <svg width="400" height="160" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M 20 140 Q 130 140 170 80 T 200 20 T 230 80 T 380 140" fill="rgba(139, 0, 0, 0.2)" stroke="#eab308" stroke-width="3"/>
+                    <line x1="200" y1="20" x2="200" y2="140" stroke="#8b0000" stroke-width="2" stroke-dasharray="2"/>
+                    <line x1="10" y1="140" x2="390" y2="140" stroke="#2a2a35" stroke-width="2"/>
+                    <text x="200" y="155" font-family='Orbitron' font-size="11" font-weight="600" fill="#fff" text-anchor="middle">Media (μ)</text>
+                </svg>
+            </div>
+            
+            <div class="rubrica-section">
+                <strong>b. ¿Cómo se desarrolla, calcula o hace?</strong>
+                <p>Cualquier variable normal con media (μ) y desviación estándar (σ) se transforma en una distribución normal estándar (Z) mediante la fórmula de estandarización Z = (X - μ) / σ. Con el valor Z obtenido, se consultan las tablas estadísticas estandarizadas para hallar el área bajo la curva correspondiente a la probabilidad buscada.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>c. ¿Por qué es importante?</strong>
+                <p>Debido al Teorema del Límite Central, la mayoría de las variables operativas y naturales se comportan como una distribución normal cuando el tamaño de la muestra es lo suficientemente grande, facilitando inferencias precisas.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>d. ¿Para qué sirve?</strong>
+                <p>Sirve para establecer tolerancias en dimensiones de productos, evaluar perfiles de tiempos de entrega logísticos y estandarizar pruebas analíticas de rendimiento corporativo.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>e. ¿Cuándo puede aplicarse?</strong>
+                <p>Al definir estándares de empaque, evaluar desviaciones en variables financieras y en la implementación de metodologías de mejora continua como Six Sigma.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>f. ¿En dónde lo puedo aplicar?</strong>
+                <p>En el análisis del departamento de logística, determinando la probabilidad de que el tiempo de despacho de pedidos exceda el límite pactado con el cliente corporativo.</p>
+            </div>
+        </div>
+
+        <div class="session-card" id="sesion7">
+            <div class="session-header">
+                <div class="session-title">📅 Sesión 7: Regresión Lineal Simple</div>
+            </div>
+            <div class="competencia"><strong>Competencia:</strong> Modela y cuantifica la relación de dependencia entre variables operativas mediante ecuaciones lineales para predecir costos y optimizar presupuestos administrativos.</div>
+            
+            <div class="rubrica-section">
+                <strong>a. ¿Qué es?</strong>
+                <p>Es un método estadístico que modela la relación entre una variable dependiente (Y) y una variable independiente (X) mediante una línea recta, permitiendo entender cómo el cambio en una variable afecta directamente a la otra.</p>
+            </div>
+            
+            <div class="svg-container">
+                <svg width="400" height="160" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="40" y1="10" x2="40" y2="130" stroke="#2a2a35" stroke-width="2"/>
+                    <line x1="40" y1="130" x2="380" y2="130" stroke="#2a2a35" stroke-width="2"/>
+                    <line x1="40" y1="120" x2="360" y2="30" stroke="#eab308" stroke-width="3"/>
+                    <circle cx="80" cy="110" r="4" fill="#8b0000"/>
+                    <circle cx="140" cy="95" r="4" fill="#8b0000"/>
+                    <circle cx="190" cy="70" r="4" fill="#8b0000"/>
+                    <circle cx="260" cy="65" r="4" fill="#8b0000"/>
+                    <circle cx="320" cy="35" r="4" fill="#8b0000"/>
+                    <text x="210" y="25" font-family='Orbitron' font-size="12" font-weight="bold" fill="#eab308">R² = 96.62%</text>
+                </svg>
+            </div>
+            
+            <div class="rubrica-section">
+                <strong>b. ¿Cómo se desarrolla, calcula o hace?</strong>
+                <p>A partir del análisis real desarrollado en clase sobre 10 observaciones históricas de la empresa, modelamos la relación entre las variables <strong>Unidades Producidas (X)</strong> y <strong>Gastos Generales (Y)</strong>. Procesando la información, el modelo matemático arrojó una intercepción de <strong>-81.66</strong> y una pendiente de <strong>6.67</strong>, estructurando la ecuación predictiva final: <code>Gastos Generales = -81.657 + 6.668 * (Unidades)</code>. El coeficiente de determinación calculado fue un sólido <strong>R² = 96.62%</strong>, demostrando un ajuste predictivo de alta confiabilidad.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>c. ¿Por qué es importante?</strong>
+                <p>Porque permite estimar y justificar matemáticamente la asignación de recursos. Al comprobar que el R² es cercano al 100%, el administrador adquiere la certeza científica de que la variable predictora es la causante directa del comportamiento del costo.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>d. ¿Para qué sirve?</strong>
+                <p>Sirve para realizar proyecciones financieras, estructurar presupuestos flexibles basados en volumen operativo y simular escenarios económicos de costos variables.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>e. ¿Cuándo puede aplicarse?</strong>
+                <p>En las fases de planeación presupuestaria trimestral o anual, o al evaluar la viabilidad de expansiones en la capacidad de plantas de producción.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>f. ¿En dónde lo puedo aplicar?</strong>
+                <p>En la dirección administrativa de una fábrica de calzado, utilizando la ecuación lineal construida en clase para proyectar el incremento de los gastos generales cuando producción aumente la manufactura a 100 unidades adicionales.</p>
+            </div>
+        </div>
+
+        <div class="session-card" id="sesion8">
+            <div class="session-header">
+                <div class="session-title">📅 Sesión 8: Series de Tiempo y Pronósticos</div>
+            </div>
+            <div class="competencia"><strong>Competencia:</strong> Modela patrones históricos en variables de mercado aplicando métodos de suavizamiento numérico para generar pronósticos gerenciales que reduzcan el riesgo logístico.</div>
+            
+            <div class="rubrica-section">
+                <strong>a. ¿Qué es?</strong>
+                <p>Es el análisis de un conjunto de observaciones cuantitativas recopiladas en intervalos cronológicos regulares. El modelo busca aislar componentes clave como la tendencia y la estacionalidad, asumiendo que el pasado provee patrones matemáticos estables para estimar periodos futuros.</p>
+            </div>
+            
+            <div class="svg-container">
+                <svg width="400" height="160" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="30" y1="10" x2="30" y2="130" stroke="#2a2a35" stroke-width="2"/>
+                    <line x1="30" y1="130" x2="380" y2="130" stroke="#2a2a35" stroke-width="2"/>
+                    <path d="M 40 120 L 90 100 L 140 110 L 190 70 L 240 85 L 290 50 L 340 40" fill="none" stroke="#8b0000" stroke-width="2"/>
+                    <path d="M 290 50 L 340 40 L 375 25" fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="4"/>
+                    <circle cx="375" cy="25" r="5" fill="#eab308"/>
+                    <text x="375" y="45" font-family='Orbitron' font-size="10" font-weight="bold" fill="#eab308" text-anchor="middle">t=40</text>
+                </svg>
+            </div>
+            
+            <div class="rubrica-section">
+                <strong>b. ¿Cómo se desarrolla, calcula o hace?</strong>
+                <p>Enfocándonos en la pestaña <strong>"Ejercicio en clase"</strong> trabajamos con 36 meses históricos de la variable <strong>VALOR</strong> (2014-2016). Aplicamos un modelo de <strong>Medios Móviles Centrados</strong> para suavizar fluctuaciones de corto plazo (obteniendo un promedio de tendencia de <strong>1,512.50</strong> en el periodo 12 y de <strong>5,143.33</strong> en el periodo 36). Extendiendo el modelo, proyectamos el pronóstico de demanda gerencial para el periodo futuro 40 (abril de 2017), alcanzando un valor estimado de <strong>6,529.15 unidades</strong>.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>c. ¿Por qué es importante?</strong>
+                <p>Porque los recursos empresariales son limitados. Diseñar planes de abastecimiento basándose puramente en la intuición genera altos costos por quiebres de inventario o sobrealmacenamiento. Este análisis aporta rigor predictivo al negocio.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>d. ¿Para qué sirve?</strong>
+                <p>Sirve para planificar compras de materia prima, optimizar los stocks de seguridad y proyectar flujos de caja operativos basándose en ventas esperadas.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>e. ¿Cuándo puede aplicarse?</strong>
+                <p>Durante la estructuración del Plan Operativo Anual (POA) o en revisiones periódicas de planeación de demanda en la cadena de suministro.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>f. ¿En dónde lo puedo aplicar?</strong>
+                <p>En la administración de bodegas de un negocio de retail, aplicando el suavizamiento por medios móviles para emitir pedidos internacionales anticipados basándose en la tendencia de consumo calculada.</p>
+            </div>
+        </div>
+
+        <div class="session-card project" id="proyecto">
+            <div class="session-header">
+                <div class="session-title">👥 Proyecto Grupal: Diagrama de Radar</div>
+            </div>
+            <div class="competencia"><strong>Competencia:</strong> Diseña e interpreta arquitecturas visuales multivariadas mediante gráficos polares de radar para auditar rendimientos departamentales y optimizar la planeación competitiva corporativa.</div>
+            
+            <div class="rubrica-section">
+                <strong>a. ¿Qué es?</strong>
+                <p>Es un gráfico estadístico no tradicional (gráfico polar o de araña) que representa simultáneamente tres o más variables cuantitativas sobre ejes radiales independientes que parten de un centro común. Al conectar los puntos de rendimiento, genera una huella geométrica que facilita la comparación de perfiles integrales.</p>
+            </div>
+            
+            <div class="svg-container">
+                <svg width="300" height="300" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="100,60 138,88 123,132 77,132 62,88" fill="none" stroke="#2a2a35" stroke-width="1"/>
+                    <polygon points="100,20 176,75 147,165 53,165 24,75" fill="none" stroke="#8b0000" stroke-width="1"/>
+                    <line x1="100" y1="100" x2="100" y2="20" stroke="#eab308" stroke-width="1"/>
+                    <line x1="100" y1="100" x2="176" y2="75" stroke="#eab308" stroke-width="1"/>
+                    <line x1="100" y1="100" x2="147" y2="165" stroke="#eab308" stroke-width="1"/>
+                    <line x1="100" y1="100" x2="53" y2="165" stroke="#eab308" stroke-width="1"/>
+                    <line x1="100" y1="100" x2="24" y2="75" stroke="#eab308" stroke-width="1"/>
+                    <polygon points="100,26 145,80 128,139 72,139 39,31" fill="none" stroke="#eab308" stroke-width="2"/>
+                    <polygon points="100,26 145,80 128,139 72,139 39,31" fill="rgba(234, 179, 8, 0.15)" fill-opacity="0.3"/>
+                </svg>
+            </div>
+            
+            <div class="rubrica-section">
+                <strong>b. ¿Cómo se desarrolla, calcula o hace?</strong>
+                <p>Basado en nuestro informe técnico grupal, estructuramos una matriz de rendimiento evaluando 5 indicadores corporativos (*Productividad, Comunicación, Innovación, Trabajo en equipo y Cumplimiento de metas*) en una escala de 0 a 10 para cuatro áreas. Al cruzar los datos reales (Producción liderando *Productividad* con 10 pero rezagado en *Comunicación* con 6; Marketing destacando en *Innovación* con 10), el gráfico superpone las figuras mapeando los radios con un ángulo de $72^\circ$.</p>
+            </div>
+            
+            <div style="margin: 1rem 0;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Indicador Evaluado</th>
+                            <th>Ventas</th>
+                            <th>Marketing</th>
+                            <th>RR. HH.</th>
+                            <th>Producción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Productividad</td><td>9</td><td>7</td><td>6</td><td>10</td></tr>
+                        <tr><td>Comunicación</td><td>7</td><td>9</td><td>8</td><td>6</td></tr>
+                        <tr><td>Innovación</td><td>8</td><td>10</td><td>6</td><td>7</td></tr>
+                        <tr><td>Trabajo en equipo</td><td>8</td><td>8</td><td>9</td><td>7</td></tr>
+                        <tr><td>Cumplimiento de metas</td><td>10</td><td>8</td><td>7</td><td>9</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="rubrica-section">
+                <strong>c. ¿Por qué es importante?</strong>
+                <p>Porque condensa diagnósticos multidimensionales complejos en una sola vista compacta, permitiendo identificar debilidades críticas y ventajas operacionales sin perder claridad.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>d. ¿Para qué sirve?</strong>
+                <p>Sirve para realizar Benchmarking corporativo, evaluaciones de desempeño por competencias y análisis comparativos de productos competitivos.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>e. ¿Cuándo puede aplicarse?</strong>
+                <p>Durante la presentación de informes de auditoría administrativa trimestral o en el diseño de planes estratégicos de desarrollo organizacional.</p>
+            </div>
+            <div class="rubrica-section">
+                <strong>f. ¿En dónde lo puedo aplicar?</strong>
+                <p>En la alta gerencia corporativa, utilizando el modelo de radar diseñado para diagnosticar las capacidades de los departamentos operativos y optimizar presupuestos de capacitación técnica.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>© 2026 Bitácora Digital de Estadística para la Toma de Decisiones • Universidad Da Vinci de Guatemala</p>
+    </footer>
+
+</body>
+</html>
